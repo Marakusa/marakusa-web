@@ -2,6 +2,7 @@ const { License } = require('../models/licenseModels');
 const { Product } = require('../models/productModels');
 const { Profile } = require('../models/profileModels');
 const { getJinxxyLicense } = require('../services/jinxxy');
+const { notifyLicenseChange } = require('../services/hankiBot');
 const { hashLicenseKey, maskLicenseKey } = require('../utils/licenseUtils');
 
 const LICENSE_PRODUCT_FIELDS = 'jinxxy_product_id name thumbnail_url jinxxy_product_url discord_role_name';
@@ -85,6 +86,11 @@ const redeemLicense = async (req, res) => {
             internal_product_id: product._id,
             product_id: String(productId),
         });
+        // Website redeems only: the bot route already syncs roles right after its own redeem.
+        // Not awaited, so the bot can never slow down or fail this response.
+        if (req.user?.profileId && !req.params?.discordId) {
+            notifyLicenseChange(profile.discord_id);
+        }
         await license.populate('internal_product_id', LICENSE_PRODUCT_FIELDS);
         res.status(201).json({
             ...license.toObject(),
