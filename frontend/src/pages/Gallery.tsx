@@ -8,6 +8,11 @@ function Gallery() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [selected, setSelected] = useState<GalleryImageType | null>(null);
+    // Aspect ratios read from loaded images that have no stored dimensions
+    const [loadedRatios, setLoadedRatios] = useState<Record<string, number>>({});
+
+    const aspectRatio = (image: GalleryImageType) =>
+        image.width && image.height ? image.width / image.height : loadedRatios[image._id] ?? 1;
 
     useEffect(() => {
         const fetchImages = async () => {
@@ -39,23 +44,38 @@ function Gallery() {
             {!isLoading && !error && (images.length === 0 ? (
                 <p>No pictures yet.</p>
             ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-                    {images.map(image => (
-                        <button
-                            key={image._id}
-                            type="button"
-                            onClick={() => setSelected(image)}
-                            className="cursor-pointer text-left group"
-                        >
-                            <img
-                                src={image.image_url}
-                                alt={image.title ?? 'Gallery picture'}
-                                loading="lazy"
-                                className="rounded-2xl object-cover w-full"
-                            />
-                            {image.title && <h2 className="font-extrabold px-1 pt-2 group-hover:underline">{image.title}</h2>}
-                        </button>
-                    ))}
+                // Justified rows: every picture in a row shares one height and keeps its proportions.
+                // flex-grow by aspect ratio gives wider pictures a larger share of the row, and the
+                // ::after spacer absorbs the leftover space so the last row isn't stretched.
+                <div className="flex flex-wrap gap-2 [--row-height:160px] sm:[--row-height:220px] lg:[--row-height:280px] after:content-[''] after:grow-[999999]">
+                    {images.map(image => {
+                        const ratio = aspectRatio(image);
+                        return (
+                            <button
+                                key={image._id}
+                                type="button"
+                                onClick={() => setSelected(image)}
+                                title={image.title}
+                                className="cursor-pointer overflow-hidden rounded-2xl hover:scale-101 transition-transform duration-100"
+                                style={{ flexGrow: ratio, flexBasis: `calc(var(--row-height) * ${ratio})` }}
+                            >
+                                <img
+                                    src={image.image_url}
+                                    alt={image.title ?? 'Gallery picture'}
+                                    loading="lazy"
+                                    className="block w-full h-auto object-cover"
+                                    style={{ aspectRatio: ratio }}
+                                    onLoad={event => {
+                                        if (image.width && image.height) return;
+                                        const { naturalWidth, naturalHeight } = event.currentTarget;
+                                        if (naturalWidth && naturalHeight) {
+                                            setLoadedRatios(prev => ({ ...prev, [image._id]: naturalWidth / naturalHeight }));
+                                        }
+                                    }}
+                                />
+                            </button>
+                        );
+                    })}
                 </div>
             ))}
 

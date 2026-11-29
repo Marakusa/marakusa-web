@@ -4,6 +4,7 @@ const multer = require('multer');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { randomUUID } = require('node:crypto');
+const { getDisplayDimensions } = require('../utils/imageDimensions');
 
 const galleryDirectory = path.resolve(process.env.GALLERY_UPLOAD_DIR || path.join(__dirname, '../uploads/gallery'));
 const galleryUrlPrefix = '/api/gallery/images/';
@@ -76,6 +77,11 @@ const uploadGalleryImage = async (req, res) => {
             return res.status(400).json({ message: 'Image must be a JPEG, PNG, WebP, or GIF' });
         }
 
+        const dimensions = getDisplayDimensions(req.file.buffer);
+        if (!dimensions) {
+            return res.status(400).json({ message: 'Could not read the image dimensions' });
+        }
+
         const filename = `${randomUUID()}.${ext}`;
         filePath = path.join(galleryDirectory, filename);
         await fs.mkdir(galleryDirectory, { recursive: true });
@@ -83,6 +89,8 @@ const uploadGalleryImage = async (req, res) => {
 
         const image = await GalleryImage.create({
             image_url: galleryUrlPrefix + filename,
+            width: dimensions.width,
+            height: dimensions.height,
             title: fields.title || undefined,
             description: fields.description || undefined,
         });
@@ -146,6 +154,7 @@ const deleteGalleryImage = async (req, res) => {
 };
 
 module.exports = {
+    galleryUrlPrefix,
     getGalleryImages,
     parseGalleryUpload,
     uploadGalleryImage,
