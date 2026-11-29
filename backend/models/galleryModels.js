@@ -9,6 +9,8 @@ const galleryImageSchema = new mongoose.Schema({
     height: { type: Number, min: 1 },
     title: { type: String, trim: true, maxlength: GALLERY_TITLE_MAX_LENGTH },
     description: { type: String, trim: true, maxlength: GALLERY_DESCRIPTION_MAX_LENGTH },
+    // 18+ content: blurred in the gallery until the viewer chooses to show it
+    sensitive: { type: Boolean, default: false },
 }, { timestamps: true });
 
 const GalleryImage = mongoose.model('GalleryImage', galleryImageSchema);

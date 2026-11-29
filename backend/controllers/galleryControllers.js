@@ -8,7 +8,7 @@ const { getDisplayDimensions } = require('../utils/imageDimensions');
 
 const galleryDirectory = path.resolve(process.env.GALLERY_UPLOAD_DIR || path.join(__dirname, '../uploads/gallery'));
 const galleryUrlPrefix = '/api/gallery/images/';
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024, files: 1, fields: 4 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024, files: 1, fields: 5 } });
 
 // file-type reports PNGs containing an animation chunk as APNG; store them as plain .png
 const allowedTypes = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/apng': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
@@ -23,12 +23,22 @@ const parseTextField = (value, name, maxLength) => {
     return { value: trimmed };
 };
 
-const parseTextFields = (body) => {
+// Accepts a JSON boolean or the strings 'true'/'false' (multipart form fields are always strings)
+const parseBooleanField = (value, name) => {
+    if (value === undefined || value === null) return { value: undefined };
+    if (value === true || value === 'true') return { value: true };
+    if (value === false || value === 'false') return { value: false };
+    return { error: `${name} must be true or false` };
+};
+
+const parseFields = (body) => {
     const title = parseTextField(body?.title, 'title', GALLERY_TITLE_MAX_LENGTH);
     if (title.error) return { error: title.error };
     const description = parseTextField(body?.description, 'description', GALLERY_DESCRIPTION_MAX_LENGTH);
     if (description.error) return { error: description.error };
-    return { title: title.value, description: description.value };
+    const sensitive = parseBooleanField(body?.sensitive, 'sensitive');
+    if (sensitive.error) return { error: sensitive.error };
+    return { title: title.value, description: description.value, sensitive: sensitive.value };
 };
 
 const removeStoredFile = async (imageUrl) => {
@@ -62,7 +72,7 @@ const uploadGalleryImage = async (req, res) => {
     if (!req.file) {
         return res.status(400).json({ message: 'An image is required' });
     }
-    const fields = parseTextFields(req.body);
+    const fields = parseFields(req.body);
     if (fields.error) {
         return res.status(400).json({ message: fields.error });
     }
@@ -93,6 +103,7 @@ const uploadGalleryImage = async (req, res) => {
             height: dimensions.height,
             title: fields.title || undefined,
             description: fields.description || undefined,
+            sensitive: fields.sensitive ?? false,
         });
         return res.status(201).json(image);
     } catch (error) {
@@ -109,7 +120,7 @@ const updateGalleryImage = async (req, res) => {
     if (!mongoose.isValidObjectId(id)) {
         return res.status(400).json({ message: 'Invalid image ID' });
     }
-    const fields = parseTextFields(req.body);
+    const fields = parseFields(req.body);
     if (fields.error) {
         return res.status(400).json({ message: fields.error });
     }
@@ -117,6 +128,7 @@ const updateGalleryImage = async (req, res) => {
     // An empty value clears the field; an omitted one leaves it unchanged
     const $set = {};
     const $unset = {};
+    if (fields.sensitive !== undefined) $set.sensitive = fields.sensitive;
     for (const key of ['title', 'description']) {
         if (fields[key] === undefined) continue;
         if (fields[key]) $set[key] = fields[key];

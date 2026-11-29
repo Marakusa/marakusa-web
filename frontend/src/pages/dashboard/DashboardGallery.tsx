@@ -12,6 +12,7 @@ const authHeader = () => ({ 'Authorization': `Bearer ${localStorage.getItem('tok
 interface EditState {
     title: string;
     description: string;
+    sensitive: boolean;
     saving: boolean;
     error: string | null;
 }
@@ -25,11 +26,21 @@ const DashboardGallery: React.FC = () => {
     const [file, setFile] = useState<File | null>(null);
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
+    const [sensitive, setSensitive] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
 
     const [editing, setEditing] = useState<Record<string, EditState>>({});
     const [deleting, setDeleting] = useState<Record<string, boolean>>({});
+    // Image whose Delete button was clicked once and now reads "Confirm Delete"
+    const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
+
+    // Revert an unconfirmed Delete button after a few seconds
+    useEffect(() => {
+        if (!confirmingDeleteId) return;
+        const timeout = setTimeout(() => setConfirmingDeleteId(null), 4000);
+        return () => clearTimeout(timeout);
+    }, [confirmingDeleteId]);
 
     useEffect(() => {
         const fetchImages = async () => {
@@ -54,6 +65,7 @@ const DashboardGallery: React.FC = () => {
         setFile(null);
         setTitle('');
         setDescription('');
+        setSensitive(false);
     };
 
     const uploadImage = async (event: React.FormEvent) => {
@@ -66,6 +78,7 @@ const DashboardGallery: React.FC = () => {
             const body = new FormData();
             body.append('title', title);
             body.append('description', description);
+            body.append('sensitive', String(sensitive));
             body.append('image', file);
             const image = await apiFetch<GalleryImageType>('/api/gallery', {
                 method: 'POST',
@@ -84,7 +97,7 @@ const DashboardGallery: React.FC = () => {
     const startEditing = (image: GalleryImageType) => {
         setEditing(prev => ({
             ...prev,
-            [image._id]: { title: image.title ?? '', description: image.description ?? '', saving: false, error: null },
+            [image._id]: { title: image.title ?? '', description: image.description ?? '', sensitive: !!image.sensitive, saving: false, error: null },
         }));
     };
 
@@ -109,7 +122,7 @@ const DashboardGallery: React.FC = () => {
             const image = await apiFetch<GalleryImageType>(`/api/gallery/${id}`, {
                 method: 'PUT',
                 headers: { ...authHeader(), 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: edit.title, description: edit.description }),
+                body: JSON.stringify({ title: edit.title, description: edit.description, sensitive: edit.sensitive }),
             });
             setImages(prev => prev.map(i => i._id === id ? image : i));
             stopEditing(id);
@@ -119,8 +132,7 @@ const DashboardGallery: React.FC = () => {
     };
 
     const deleteImage = async (image: GalleryImageType) => {
-        if (!window.confirm(`Delete ${image.title ? `"${image.title}"` : 'this picture'}? This cannot be undone.`)) return;
-
+        setConfirmingDeleteId(null);
         setDeleting(prev => ({ ...prev, [image._id]: true }));
         try {
             await apiFetch(`/api/gallery/${image._id}`, { method: 'DELETE', headers: authHeader() });
@@ -173,6 +185,15 @@ const DashboardGallery: React.FC = () => {
                     disabled={isUploading}
                     onChange={event => setDescription(event.target.value)}
                 />
+                <label className="flex gap-2 items-center cursor-pointer select-none self-start">
+                    <input
+                        type="checkbox"
+                        checked={sensitive}
+                        disabled={isUploading}
+                        onChange={event => setSensitive(event.target.checked)}
+                    />
+                    18+ (blurred)
+                </label>
                 <div className="flex gap-2 items-center">
                     <Button type="submit" disabled={!file || isUploading}>
                         {isUploading ? 'Uploading...' : 'Upload'}
@@ -196,6 +217,7 @@ const DashboardGallery: React.FC = () => {
                             <th>Picture</th>
                             <th>Title</th>
                             <th>Description</th>
+                            <th>18+</th>
                             <th>Uploaded</th>
                             <th>Actions</th>
                         </tr>
@@ -232,11 +254,21 @@ const DashboardGallery: React.FC = () => {
                                                 />
                                                 {edit.error && <p role="alert" className="text-red-500">{edit.error}</p>}
                                             </td>
+                                            <td>
+                                                <input
+                                                    type="checkbox"
+                                                    aria-label="18+"
+                                                    checked={edit.sensitive}
+                                                    disabled={edit.saving}
+                                                    onChange={event => updateEdit(image._id, { sensitive: event.target.checked })}
+                                                />
+                                            </td>
                                         </>
                                     ) : (
                                         <>
                                             <td>{image.title ?? '-'}</td>
                                             <td className="whitespace-pre-line">{image.description ?? '-'}</td>
+                                            <td>{image.sensitive ? 'Yes' : '-'}</td>
                                         </>
                                     )}
                                     <td>{new Date(image.createdAt).toLocaleDateString()}</td>
@@ -249,7 +281,12 @@ const DashboardGallery: React.FC = () => {
                                         ) : (
                                             <>
                                                 <button className="text-button" onClick={() => startEditing(image)}>Edit</button>
-                                                <button className="text-button" onClick={() => deleteImage(image)}>Delete</button>
+                                                <button
+                                                    className="text-button"
+                                                    onClick={() => confirmingDeleteId === image._id ? deleteImage(image) : setConfirmingDeleteId(image._id)}
+                                                >
+                                                    {confirmingDeleteId === image._id ? 'Confirm Delete' : 'Delete'}
+                                                </button>
                                             </>
                                         )}
                                     </td>

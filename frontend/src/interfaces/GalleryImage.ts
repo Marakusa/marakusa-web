@@ -5,6 +5,8 @@ export interface GalleryImageType {
     height?: number;
     title?: string;
     description?: string;
+    // 18+ content, blurred in the gallery until the viewer chooses to show it
+    sensitive?: boolean;
     createdAt: string;
     updatedAt: string;
 }

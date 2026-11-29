@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { GalleryImageType } from '../interfaces/GalleryImage';
 import { Spinner } from '../components/Spinner';
 import { apiFetch } from '../utils/api';
 import ZoomableImage from '../components/ZoomableImage';
+import Button from '../components/Button';
 
 function Gallery() {
     const [images, setImages] = useState<GalleryImageType[]>([]);
@@ -11,6 +12,8 @@ function Gallery() {
     const [selected, setSelected] = useState<GalleryImageType | null>(null);
     // Aspect ratios read from loaded images that have no stored dimensions
     const [loadedRatios, setLoadedRatios] = useState<Record<string, number>>({});
+    // Sensitive images the viewer has chosen to show
+    const [revealed, setRevealed] = useState<Set<string>>(new Set());
 
     const aspectRatio = (image: GalleryImageType) =>
         image.width && image.height ? image.width / image.height : loadedRatios[image._id] ?? 1;
@@ -51,30 +54,55 @@ function Gallery() {
                 <div className="flex flex-wrap gap-2 [--row-height:160px] sm:[--row-height:220px] lg:[--row-height:280px] after:content-[''] after:grow-[999999]">
                     {images.map(image => {
                         const ratio = aspectRatio(image);
+                        const hidden = image.sensitive && !revealed.has(image._id);
+                        const onLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
+                            if (image.width && image.height) return;
+                            const { naturalWidth, naturalHeight } = event.currentTarget;
+                            if (naturalWidth && naturalHeight) {
+                                setLoadedRatios(prev => ({ ...prev, [image._id]: naturalWidth / naturalHeight }));
+                            }
+                        };
                         return (
-                            <button
+                            <div
                                 key={image._id}
-                                type="button"
-                                onClick={() => setSelected(image)}
-                                title={image.title}
-                                className="cursor-pointer overflow-hidden rounded-2xl hover:scale-101 transition-transform duration-100"
+                                className="relative overflow-hidden rounded-2xl hover:scale-101 transition-transform duration-100"
                                 style={{ flexGrow: ratio, flexBasis: `calc(var(--row-height) * ${ratio})` }}
                             >
-                                <img
-                                    src={image.image_url}
-                                    alt={image.title ?? 'Gallery picture'}
-                                    loading="lazy"
-                                    className="block w-full h-auto object-cover"
-                                    style={{ aspectRatio: ratio }}
-                                    onLoad={event => {
-                                        if (image.width && image.height) return;
-                                        const { naturalWidth, naturalHeight } = event.currentTarget;
-                                        if (naturalWidth && naturalHeight) {
-                                            setLoadedRatios(prev => ({ ...prev, [image._id]: naturalWidth / naturalHeight }));
-                                        }
-                                    }}
-                                />
-                            </button>
+                                {hidden ? (
+                                    <>
+                                        <img
+                                            src={image.image_url}
+                                            alt=""
+                                            loading="lazy"
+                                            className="block w-full h-auto object-cover blur-2xl scale-110"
+                                            style={{ aspectRatio: ratio }}
+                                            onLoad={onLoad}
+                                        />
+                                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-2 text-center bg-black/40">
+                                            <p className="font-bold">Sensitive content</p>
+                                            <Button className="small-button" onClick={() => setRevealed(prev => new Set(prev).add(image._id))}>
+                                                Show
+                                            </Button>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelected(image)}
+                                        title={image.title}
+                                        className="block w-full cursor-pointer"
+                                    >
+                                        <img
+                                            src={image.image_url}
+                                            alt={image.title ?? 'Gallery picture'}
+                                            loading="lazy"
+                                            className="block w-full h-auto object-cover"
+                                            style={{ aspectRatio: ratio }}
+                                            onLoad={onLoad}
+                                        />
+                                    </button>
+                                )}
+                            </div>
                         );
                     })}
                 </div>
