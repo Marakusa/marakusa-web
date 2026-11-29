@@ -95,17 +95,17 @@ const DashboardProduct: React.FC = () => {
     }, [productId]);
 
     if (isLoading) {
-        return <div className="grow"><Spinner /></div>;
+        return <div className="content grow"><Spinner /></div>;
     }
     if (error) {
-        return <div className="grow"><p>{error}</p></div>;
+        return <div className="content grow"><p>{error}</p></div>;
     }
     if (!product) {
-        return <div className="grow"><p>Product not found</p></div>;
+        return <div className="content grow"><p>Product not found</p></div>;
     }
 
     return (
-        <div className="text-left grow flex flex-row w-full">
+        <div className="content text-left grow flex flex-row w-full">
             <div className="flex-1 flex flex-col gap-4">
                 <div>
                     <Link to="/dashboard/products" className="underline">

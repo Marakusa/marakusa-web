@@ -55,7 +55,7 @@ function Home() {
   ];
 
   return (
-    <div>
+    <div className="content">
         <Announcement {...announcement} />
         <div className="flex gap-6 text-3xl w-fit mx-auto my-6">
             {links.map((link, index) =>

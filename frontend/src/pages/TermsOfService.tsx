@@ -1,6 +1,6 @@
 function TermsOfService() {
     return (
-        <div className="text-left grow">
+        <div className="content text-left grow">
             <h1>Terms of Service</h1>
             <h2>You MAY:</h2>
             <ul>

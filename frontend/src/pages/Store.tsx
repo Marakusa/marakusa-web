@@ -25,7 +25,7 @@ function Store() {
     }, []);
 
     return (
-        <div className="grow flex flex-col gap-4">
+        <div className="content grow flex flex-col gap-4">
             {isLoading && <Spinner />}
             {
                 error ? <div>{error}</div> : 
