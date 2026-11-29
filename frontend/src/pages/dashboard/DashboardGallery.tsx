@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { GalleryImageType } from '../../interfaces/GalleryImage';
 import { Spinner } from '../../components/Spinner';
 import Button from '../../components/Button';
@@ -6,6 +6,7 @@ import { apiFetch } from '../../utils/api';
 
 const TITLE_MAX_LENGTH = 100;
 const DESCRIPTION_MAX_LENGTH = 1000;
+const PREVIEW_MAX_SIZE = 1024;
 
 const authHeader = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` });
 
@@ -55,11 +56,30 @@ const DashboardGallery: React.FC = () => {
         fetchImages();
     }, []);
 
-    // Local preview of the chosen file; the object URL is freed when the file changes or the page unmounts
-    const previewUrl = useMemo(() => file ? URL.createObjectURL(file) : null, [file]);
-    useEffect(() => () => {
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
-    }, [previewUrl]);
+    // Local preview of the chosen file, drawn onto a canvas. Decoding the file into pixels (rather than giving
+    // an <img> a URL made from it) keeps file data out of any URL or markup.
+    const previewCanvas = useRef<HTMLCanvasElement>(null);
+    useEffect(() => {
+        const canvas = previewCanvas.current;
+        if (!file || !canvas) return;
+        let cancelled = false;
+        createImageBitmap(file)
+            .then(bitmap => {
+                if (!cancelled) {
+                    // Cap the preview's resolution so large photos don't use a lot of memory
+                    const scale = Math.min(1, PREVIEW_MAX_SIZE / Math.max(bitmap.width, bitmap.height));
+                    canvas.width = Math.round(bitmap.width * scale);
+                    canvas.height = Math.round(bitmap.height * scale);
+                    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                }
+                bitmap.close();
+            })
+            .catch(() => {
+                // Not a decodable image: show no preview (the server rejects it on upload anyway)
+                if (!cancelled) canvas.width = canvas.height = 0;
+            });
+        return () => { cancelled = true; };
+    }, [file]);
 
     const resetUploadForm = () => {
         setFile(null);
@@ -165,7 +185,7 @@ const DashboardGallery: React.FC = () => {
                         event.target.value = '';
                     }}
                 />
-                {previewUrl && <img src={previewUrl} alt="Selected picture preview" className="max-h-64 object-contain self-start rounded-2xl" />}
+                {file && <canvas ref={previewCanvas} width={0} height={0} role="img" aria-label="Selected picture preview" className="max-h-64 max-w-full self-start rounded-2xl" />}
                 <Button type="button" onClick={() => fileInput.current?.click()} disabled={isUploading}>
                     {file ? 'Choose a different picture' : 'Choose a picture'}
                 </Button>
