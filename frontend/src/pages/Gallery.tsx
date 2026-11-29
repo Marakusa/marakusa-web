@@ -51,7 +51,7 @@ function Gallery() {
                 // Justified rows: every picture in a row shares one height and keeps its proportions.
                 // flex-grow by aspect ratio gives wider pictures a larger share of the row, and the
                 // ::after spacer absorbs the leftover space so the last row isn't stretched.
-                <div className="flex flex-wrap gap-2 [--row-height:160px] sm:[--row-height:220px] lg:[--row-height:280px] after:content-[''] after:grow-[999999]">
+                <div className="flex flex-wrap gap-2 [--row-height:160px] sm:[--row-height:240px] lg:[--row-height:380px] after:content-[''] after:grow-[999999]">
                     {images.map(image => {
                         const ratio = aspectRatio(image);
                         const hidden = image.sensitive && !revealed.has(image._id);
