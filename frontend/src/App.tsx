@@ -8,6 +8,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Store from './pages/Store';
+import Gallery from './pages/Gallery';
 import NotFound from './pages/NotFound';
 import AuthCallback from './pages/AuthCallback';
 import { AuthProvider } from './context/AuthProvider';
@@ -17,6 +18,7 @@ import Dashboard from './pages/dashboard/Dashboard';
 import DashboardPricing from './pages/dashboard/DashboardPricing';
 import DashboardProduct from './pages/dashboard/DashboardProduct';
 import DashboardProducts from './pages/dashboard/DashboardProducts';
+import DashboardGallery from './pages/dashboard/DashboardGallery';
 
 function App() {
     return (
@@ -25,6 +27,7 @@ function App() {
                 <Routes>
                     <Route element={<><Header /><Outlet /><Footer /></>}>
                         <Route path="/" element={<Home />} />
+                        <Route path="/gallery" element={<Gallery />} />
                         <Route path="/store" element={<Store />} />
                         <Route path="/pricing" element={<Pricing />} />
                         <Route path="/licenses" element={<Licenses />} />
@@ -55,6 +58,7 @@ function App() {
                         <Route path="products" element={<DashboardProducts />} />
                         <Route path="products/:productId" element={<DashboardProduct />} />
                         <Route path="pricing" element={<DashboardPricing />} />
+                        <Route path="gallery" element={<DashboardGallery />} />
                     </Route>
                 </Routes>
             </BrowserRouter>
