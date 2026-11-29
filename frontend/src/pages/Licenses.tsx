@@ -68,29 +68,26 @@ function Licenses() {
                             <RedeemLicenseForm onRedeem={redeemLicense} redeeming={redeeming} redeemError={redeemError} />
                         </div>
 
-                        {licenses?.length === 0 ? (
-                                <p>No licenses found.</p>
-                            ) : (
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>Thumbnail</th>
-                                            <th>Product</th>
-                                            <th>License Key</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    {licenses.map(license => (
-                                        <tr key={license._id}>
-                                            <td><img width="64" src={license.internal_product_id.thumbnail_url} alt={license.internal_product_id.name} /></td>
-                                            <td>{license.internal_product_id.name}</td>
-                                            <td>{license.license_key}</td>
-                                        </tr>
-                                    ))}
-                                    </tbody>
-                                </table>
-                            )
-                        }
+                        {licenses.length === 0 ? (
+                            <p>No licenses found. Redeem a license key above to add your products.</p>
+                        ) : (
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+                                {licenses.map(license => (
+                                    <a key={license._id}
+
+                                    target="_blank" rel="noopener noreferrer"
+                                    className="text-left">
+                                        <img src={license.internal_product_id.thumbnail_url}
+                                            alt={license.internal_product_id.name}
+                                            className="mb-2 rounded-2xl" />
+                                        <div className="px-1 py-1 pb-3 flex flex-col gap-1">
+                                            <h2 className="font-extrabold">{license.internal_product_id.name}</h2>
+                                            <p className="text-sm opacity-70">{license.license_key}</p>
+                                        </div>
+                                    </a>
+                                ))}
+                            </div>
+                        )}
                     </>
                     )
                 )
