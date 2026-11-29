@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import type { GalleryImageType } from '../interfaces/GalleryImage';
 import { Spinner } from '../components/Spinner';
 import { apiFetch } from '../utils/api';
+import ZoomableImage from '../components/ZoomableImage';
 
 function Gallery() {
     const [images, setImages] = useState<GalleryImageType[]>([]);
@@ -84,17 +85,18 @@ function Gallery() {
                     role="dialog"
                     aria-modal="true"
                     aria-label={selected.title ?? 'Gallery picture'}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 cursor-zoom-out"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 overflow-hidden cursor-zoom-out"
                     onClick={() => setSelected(null)}
                 >
                     <div className="flex flex-col gap-3 max-w-5xl max-h-full" onClick={event => event.stopPropagation()}>
-                        <img
+                        <ZoomableImage
+                            key={selected._id}
                             src={selected.image_url}
                             alt={selected.title ?? 'Gallery picture'}
                             className="rounded-2xl max-h-[80vh] object-contain"
                         />
                         {(selected.title || selected.description) && (
-                            <div className="text-left">
+                            <div className="text-left relative z-10">
                                 {selected.title && <h2 className="font-extrabold">{selected.title}</h2>}
                                 {selected.description && <p className="whitespace-pre-line opacity-80">{selected.description}</p>}
                             </div>
