@@ -218,6 +218,10 @@ code {
 .btn:disabled { cursor: default; opacity: 0.5; }
 .btn:disabled::before { transform: skewX(-10deg); }
 
+.small-button {
+    padding: 4px 12px;
+}
+
 nav .link-text {
   color: var(--text);
   font-size: x-large;

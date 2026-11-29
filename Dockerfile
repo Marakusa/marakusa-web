@@ -20,15 +20,16 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
     FRONTEND_DIST=/app/frontend/dist \
-    THUMBNAIL_UPLOAD_DIR=/app/backend/uploads/thumbnails
+    THUMBNAIL_UPLOAD_DIR=/app/backend/uploads/thumbnails \
+    GALLERY_UPLOAD_DIR=/app/backend/uploads/gallery
 
 WORKDIR /app/backend
 COPY --from=backend-deps /app/backend/node_modules ./node_modules
 COPY backend/ ./
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
 
-# Uploaded thumbnails live here; mount a volume to keep them across container restarts
-RUN mkdir -p uploads/thumbnails && chown -R node:node uploads
+# Uploaded thumbnails and gallery images live here; mount a volume to keep them across container restarts
+RUN mkdir -p uploads/thumbnails uploads/gallery && chown -R node:node uploads
 VOLUME /app/backend/uploads
 
 USER node
