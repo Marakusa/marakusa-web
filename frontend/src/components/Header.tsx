@@ -36,6 +36,7 @@ const Header: React.FC = () => {
             <header>
                 <h1 className="select-none cursor-pointer" onClick={() => navigate('/')}>Marakusa</h1>
                 <nav className="flex space-x-12 select-none items-center">
+                    <LinkText href="/gallery">Gallery</LinkText>
                     <LinkText href="/store">Store</LinkText>
                     <LinkText href="/pricing">Pricing</LinkText>
                     <LinkText href="/licenses">Licenses</LinkText>

@@ -12,6 +12,7 @@ const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const pricingsRoutes = require('./routes/pricingsRoutes');
 const licenseRoutes = require('./routes/licenseRoutes');
+const { router: galleryRoutes, serveGalleryImages } = require('./routes/galleryRoutes');
 
 connectToMongoDB().catch(err => {
     console.error('Failed to connect to MongoDB:', err);
@@ -34,6 +35,7 @@ app.use(express.json());
 
 // No global rate limiter
 app.use('/api/store/thumbnails', serveThumbnails); // static images
+app.use('/api/gallery/images', serveGalleryImages); // static images
 app.use('/api/auth', authRoutes);
 if (frontendDist) {
     app.use(express.static(frontendDist, { index: false })); // JS/CSS/images
@@ -72,6 +74,7 @@ app.use('/api/store', storeRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/pricings', pricingsRoutes);
 app.use('/api/licenses', licenseRoutes);
+app.use('/api/gallery', galleryRoutes);
 
 const server = app.listen(port, host, () => {
     console.log(`Server running on ${host || 'localhost'}:${port}`);

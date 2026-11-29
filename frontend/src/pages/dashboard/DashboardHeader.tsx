@@ -37,8 +37,7 @@ function DashboardHeader() {
                     <LinkText href="/dashboard">Overview</LinkText>
                     <LinkText href="/dashboard/products">Products</LinkText>
                     <LinkText href="/dashboard/pricing">Pricing</LinkText>
-                    <span>∙</span>
-                    <LinkText href="/">Return</LinkText>
+                    <LinkText href="/dashboard/gallery">Gallery</LinkText>
                     {user ? (
                         <div
                             className="avatar-menu-anchor"
