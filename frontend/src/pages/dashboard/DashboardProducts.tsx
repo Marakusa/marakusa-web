@@ -31,7 +31,7 @@ const DashboardProducts: React.FC = () => {
     }, []);
 
     return (
-        <div className="text-left grow">
+        <div className="content text-left grow">
             <h2>Products</h2>
             {isLoading ? (
                 <Spinner />

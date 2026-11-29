@@ -117,14 +117,14 @@ const DashboardPricing = () => {
     };
 
     if (isLoading) {
-        return <div className="grow"><Spinner /></div>;
+        return <div className="content grow"><Spinner /></div>;
     }
     if (error) {
-        return <div className="grow"><p>{error}</p></div>;
+        return <div className="content grow"><p>{error}</p></div>;
     }
 
     return (
-        <div className="text-left grow flex flex-col w-full gap-3">
+        <div className="content text-left grow flex flex-col w-full gap-3">
             <div className="flex justify-between items-center">
                 <h2>Commission Pricing</h2>
                 <Button onClick={handleNewPricing}>

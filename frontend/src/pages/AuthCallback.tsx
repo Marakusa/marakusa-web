@@ -42,7 +42,7 @@ const AuthCallback = () => {
         void verify();
     }, [authenticate, navigate]);
 
-    return <div className={`flex justify-center items-center py-6 ${error ? 'text-red-500' : ''}`}>{error ? error : <Spinner />}</div>;
+    return <div className={`content flex justify-center items-center py-6 ${error ? 'text-red-500' : ''}`}>{error ? error : <Spinner />}</div>;
 };
 
 export default AuthCallback;

@@ -54,7 +54,7 @@ function Licenses() {
     };
 
     return (
-        <div className="text-left grow">
+        <div className="content text-left grow">
             <h1>Licenses</h1>
             {(isLoading || isLoadingLicenses) && <Spinner />}
             {authError && <p>Your session could not be verified. Please try again later.</p>}
@@ -64,7 +64,7 @@ function Licenses() {
                     <p>Seems like you are not logged in. Please <LinkText href="/api/auth/login">log in</LinkText> to view your licenses.</p>
                 ) : (
                     <>
-                        <div className="box mb-4 p-4">
+                        <div className="mb-4">
                             <RedeemLicenseForm onRedeem={redeemLicense} redeeming={redeeming} redeemError={redeemError} />
                         </div>
 

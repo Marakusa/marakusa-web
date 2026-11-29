@@ -52,7 +52,6 @@
 }
 
 #root {
-  width: 1126px;
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
@@ -63,10 +62,18 @@
   justify-content: space-between;
 }
 
+.content {
+  width: 1174px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding-inline: 48px;
+}
+
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding-inline: 48px;
 }
 header h1 {
   font-family: var(--title);
@@ -102,6 +109,7 @@ header h1 {
     color: var(--text-h);
 }
 h1 {
+  font-family: var(--title);
   font-size: 56px;
   letter-spacing: -1.68px;
   margin: 32px 0;
@@ -257,4 +265,22 @@ li {
   margin-bottom: 8px;
   list-style-type: disc;
   margin-left: 24px;
+}
+
+.currency {
+  font-family: var(--title);
+  font-weight: 900;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  width: fit-content;
+  position: relative;
+  isolation: isolate;
+}
+.currency::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--accent);
+  transform: skewX(-10deg);
+  z-index: -1;
 }
