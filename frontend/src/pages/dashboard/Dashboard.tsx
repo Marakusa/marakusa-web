@@ -6,11 +6,11 @@ function Dashboard() {
     const { user } = useAuth();
 
     if (!user?.admin) {
-        return <p>Access denied</p>;
+        return <p className="content">Access denied</p>;
     }
 
     return (
-        <div className="grow">
+        <div className="content grow">
             <h2>Welcome, {user?.username}</h2>
         </div>
     );

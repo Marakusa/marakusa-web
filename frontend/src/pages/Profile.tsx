@@ -29,7 +29,7 @@ function Profile() {
     }, []);
     
     return (
-        <div className="grow">
+        <div className="content grow">
             {!isLoading && user ? (
                 <div className="text-left">
                     <img src={user?.avatar} alt={user?.username} className="w-32 h-32 rounded-full border-2 mb-4" />
