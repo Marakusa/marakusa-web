@@ -250,7 +250,7 @@ const DashboardGallery: React.FC = () => {
                                 <tr key={image._id}>
                                     <td>
                                         <a href={image.image_url} target="_blank" rel="noopener noreferrer">
-                                            <img src={image.image_url} alt={image.title ?? 'Gallery picture'} width="80" className="object-cover aspect-square" />
+                                            <img src={image.thumbnail_url ?? image.image_url} alt={image.title ?? 'Gallery picture'} width="80" className="object-cover aspect-square" />
                                         </a>
                                     </td>
                                     {edit ? (

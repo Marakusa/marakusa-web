@@ -71,7 +71,7 @@ function Gallery() {
                                 {hidden ? (
                                     <>
                                         <img
-                                            src={image.image_url}
+                                            src={image.thumbnail_url ?? image.image_url}
                                             alt=""
                                             loading="lazy"
                                             className="block w-full h-auto object-cover blur-2xl scale-110"
@@ -93,7 +93,7 @@ function Gallery() {
                                         className="block w-full cursor-pointer"
                                     >
                                         <img
-                                            src={image.image_url}
+                                            src={image.thumbnail_url ?? image.image_url}
                                             alt={image.title ?? 'Gallery picture'}
                                             loading="lazy"
                                             className="block w-full h-auto object-cover"

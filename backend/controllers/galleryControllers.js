@@ -4,15 +4,17 @@ const multer = require('multer');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { randomUUID } = require('node:crypto');
-const { getDisplayDimensions } = require('../utils/imageDimensions');
+const { getDisplayDimensions, createThumbnail } = require('../utils/imageProcessing');
 
 const galleryDirectory = path.resolve(process.env.GALLERY_UPLOAD_DIR || path.join(__dirname, '../uploads/gallery'));
 const galleryUrlPrefix = '/api/gallery/images/';
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024, files: 1, fields: 5 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024, files: 1, fields: 5 } });
 
 // file-type reports PNGs containing an animation chunk as APNG; store them as plain .png
 const allowedTypes = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/apng': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
-const storedFilenamePattern = /^[0-9a-f-]{36}\.(jpg|png|webp|gif)$/;
+// Originals sit at the top of the gallery directory, thumbnails under thumbs/
+const thumbnailSubdirectory = 'thumbs';
+const storedFilenamePattern = /^(thumbs\/)?[0-9a-f-]{36}\.(jpg|png|webp|gif)$/;
 
 // Returns { value } with the trimmed string (or undefined when not given), or { error }
 const parseTextField = (value, name, maxLength) => {
@@ -77,7 +79,8 @@ const uploadGalleryImage = async (req, res) => {
         return res.status(400).json({ message: fields.error });
     }
 
-    let filePath;
+    // Files written so far, removed again if the upload fails part-way
+    const filePaths = [];
     try {
         const { fileTypeFromBuffer } = await import('file-type');
         const fileType = await fileTypeFromBuffer(req.file.buffer).catch(() => null);
@@ -87,18 +90,31 @@ const uploadGalleryImage = async (req, res) => {
             return res.status(400).json({ message: 'Image must be a JPEG, PNG, WebP, or GIF' });
         }
 
-        const dimensions = getDisplayDimensions(req.file.buffer);
+        const dimensions = await getDisplayDimensions(req.file.buffer);
         if (!dimensions) {
-            return res.status(400).json({ message: 'Could not read the image dimensions' });
+            return res.status(400).json({ message: 'Could not read the image' });
+        }
+        let thumbnail;
+        try {
+            thumbnail = await createThumbnail(req.file.buffer);
+        } catch (error) {
+            console.warn('Failed to create gallery thumbnail:', error.message);
+            return res.status(400).json({ message: 'Could not process the image' });
         }
 
-        const filename = `${randomUUID()}.${ext}`;
-        filePath = path.join(galleryDirectory, filename);
-        await fs.mkdir(galleryDirectory, { recursive: true });
-        await fs.writeFile(filePath, req.file.buffer, { flag: 'wx' });
+        const id = randomUUID();
+        const filename = `${id}.${ext}`;
+        const thumbnailFilename = `${thumbnailSubdirectory}/${id}.jpg`;
+        await fs.mkdir(path.join(galleryDirectory, thumbnailSubdirectory), { recursive: true });
+        for (const [name, data] of [[filename, req.file.buffer], [thumbnailFilename, thumbnail]]) {
+            const filePath = path.join(galleryDirectory, name);
+            await fs.writeFile(filePath, data, { flag: 'wx' });
+            filePaths.push(filePath);
+        }
 
         const image = await GalleryImage.create({
             image_url: galleryUrlPrefix + filename,
+            thumbnail_url: galleryUrlPrefix + thumbnailFilename,
             width: dimensions.width,
             height: dimensions.height,
             title: fields.title || undefined,
@@ -107,9 +123,7 @@ const uploadGalleryImage = async (req, res) => {
         });
         return res.status(201).json(image);
     } catch (error) {
-        if (filePath) {
-            await fs.unlink(filePath).catch(() => {});
-        }
+        await Promise.all(filePaths.map(file => fs.unlink(file).catch(() => {})));
         console.error(error);
         return res.status(500).json({ message: 'Failed to upload image' });
     }
@@ -157,7 +171,7 @@ const deleteGalleryImage = async (req, res) => {
         if (!image) {
             return res.status(404).json({ message: 'Image not found' });
         }
-        await removeStoredFile(image.image_url);
+        await Promise.all([removeStoredFile(image.image_url), removeStoredFile(image.thumbnail_url)]);
         return res.json({ message: 'Image deleted' });
     } catch (error) {
         console.error(error);
