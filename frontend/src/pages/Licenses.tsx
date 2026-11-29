@@ -71,16 +71,16 @@ function Licenses() {
                         {licenses.length === 0 ? (
                             <p>No licenses found. Redeem a license key above to add your products.</p>
                         ) : (
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+                            <div className="flex flex-col gap-0 w-full">
                                 {licenses.map(license => (
                                     <a key={license._id}
 
                                     target="_blank" rel="noopener noreferrer"
-                                    className="text-left">
+                                    className="text-left flex items-center hover:bg-red-400/10 rounded-2xl p-2">
                                         <img src={license.internal_product_id.thumbnail_url}
                                             alt={license.internal_product_id.name}
-                                            className="mb-2 rounded-2xl" />
-                                        <div className="px-1 py-1 pb-3 flex flex-col gap-1">
+                                            className="rounded-2xl w-14 h-14" />
+                                        <div className="px-3 pt-2 flex gap-3 items-center">
                                             <h2 className="font-extrabold">{license.internal_product_id.name}</h2>
                                             <p className="text-sm opacity-70">{license.license_key}</p>
                                         </div>
