@@ -8,7 +8,7 @@ const { getDisplayDimensions, createThumbnail } = require('../utils/imageProcess
 
 const galleryDirectory = path.resolve(process.env.GALLERY_UPLOAD_DIR || path.join(__dirname, '../uploads/gallery'));
 const galleryUrlPrefix = '/api/gallery/images/';
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024, files: 1, fields: 5 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 100 * 1024 * 1024, files: 1, fields: 5 } });
 
 // file-type reports PNGs containing an animation chunk as APNG; store them as plain .png
 const allowedTypes = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/apng': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
