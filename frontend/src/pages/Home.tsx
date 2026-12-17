@@ -2,16 +2,17 @@ import { FaTwitter, FaDiscord, FaTelegram } from 'react-icons/fa';
 import { SiFurrynetwork, SiBluesky } from 'react-icons/si';
 import JinxxyIcon from "../assets/icons/JinxxyIcon";
 import kettuPromo from '../assets/images/kettuPromo.jpg';
-import blackFriday2026 from '../assets/images/blackfriday2026.jpg';
+import xmasSale2026 from '../assets/images/xmassale2026.jpg';
 import Announcement from '../components/Announcement';
 
-const BLACK_FRIDAY_END = new Date('2026-12-02T18:00:00+02:00');
+// 31 Dec 2026 23:59 Finnish time (EET, UTC+2)
+const XMAS_SALE_END = new Date('2026-12-31T23:59:00+02:00');
 
 const announcements = {
-  blackFriday: {
-    bannerImage: blackFriday2026,
-    title: "Black Friday Sale",
-    description: "Store wide sale on Jinxxy until December 2nd!",
+  xmasSale: {
+    bannerImage: xmasSale2026,
+    title: "Christmas Sale",
+    description: "Store wide sale on Jinxxy until December 31st!",
     linkHref: "https://jinxxy.com/Marakusa",
     linkText: "Jinxxy",
   },
@@ -25,7 +26,7 @@ const announcements = {
 };
 
 function Home() {
-  const announcement = new Date() < BLACK_FRIDAY_END ? announcements.blackFriday : announcements.kettu;
+  const announcement = new Date() < XMAS_SALE_END ? announcements.xmasSale : announcements.kettu;
 
   const links = [
     {
