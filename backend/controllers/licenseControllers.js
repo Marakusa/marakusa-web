@@ -7,17 +7,18 @@ const { hashLicenseKey, maskLicenseKey } = require('../utils/licenseUtils');
 
 const LICENSE_PRODUCT_FIELDS = 'jinxxy_product_id name thumbnail_url jinxxy_product_url discord_role_name';
 
-const findProfile = async (req, res) => {
-    let query;
-    if (req.user?.profileId) query = Profile.findById(req.user.profileId);
-    else if (req.params?.discordId) query = Profile.findOne({ discord_id: req.params.discordId });
-    else {
-        console.error('No profile identifier provided');
-        res.status(400).json({ message: 'Discord ID or profile ID is required' });
-        return null;
-    }
+// Bot users may not have a profile yet (they never logged in on the website)
+const findBotProfile = (req) => Profile.findOne({ discord_id: req.params.discordId });
 
-    const profile = await query;
+// Website login later finds this profile by Discord ID and fills in the username and avatar
+const findOrCreateBotProfile = (req) => Profile.findOneAndUpdate(
+    { discord_id: req.params.discordId },
+    { $setOnInsert: { discord_id: req.params.discordId } },
+    { upsert: true, returnDocument: 'after' },
+);
+
+const findWebProfile = async (req, res) => {
+    const profile = await Profile.findById(req.user.profileId);
     if (!profile) {
         console.error('Profile not found');
         res.status(404).json({ message: 'Profile not found' });
@@ -28,8 +29,14 @@ const findProfile = async (req, res) => {
 
 const getLicensesForUser = async (req, res) => {
     try {
-        const profile = await findProfile(req, res);
-        if (!profile) return;
+        let profile;
+        if (req.params.discordId) {
+            profile = await findBotProfile(req);
+            if (!profile) return res.json([]);
+        } else {
+            profile = await findWebProfile(req, res);
+            if (!profile) return;
+        }
 
         const licenses = await License.find({ user_id: profile._id })
             .populate('internal_product_id', LICENSE_PRODUCT_FIELDS);
@@ -53,8 +60,11 @@ const redeemLicense = async (req, res) => {
     try {
         const hashedLicenseKey = hashLicenseKey(licenseKey);
 
-        const profile = await findProfile(req, res);
-        if (!profile) return;
+        let profile;
+        if (!req.params.discordId) {
+            profile = await findWebProfile(req, res);
+            if (!profile) return;
+        }
 
         if (await License.exists({ license_key: hashedLicenseKey })) {
             console.error('License already redeemed');
@@ -78,6 +88,9 @@ const redeemLicense = async (req, res) => {
             console.error('License product is not available');
             return res.status(400).json({ message: 'License product is not available' });
         }
+
+        // Created only once the key is known to be valid, so failed attempts leave no empty profiles
+        profile ??= await findOrCreateBotProfile(req);
 
         const license = await License.create({
             user_id: profile._id,
